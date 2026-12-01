@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asistent Electrician - Ghid Complet</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --bg-color: #f8fafc;
+            --surface: rgba(255, 255, 255, 0.95);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            color: var(--text-main);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            /* Fundal cu poza si overlay */
+            background-image: linear-gradient(rgba(248, 250, 252, 0.85), rgba(248, 250, 252, 0.85)), 
+                              url('https://images.unsplash.com/photo-1621905251189-08b45d6a269e?q=80&w=2069&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        header {
+            background-color: rgba(37, 99, 235, 0.95);
+            color: white;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            flex: 1;
+            width: 100%;
+            max-width: 650px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Sistem de Tab-uri */
+        .tabs {
+            display: flex;
+            margin-bottom: 1rem;
+            background: var(--surface);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 1rem 0.5rem;
+            border: none;
+            background: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn:hover {
+            background-color: #f1f5f9;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background-color: #eff6ff;
+        }
+
+        .card {
+            background-color: var(--surface);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            display: none; /* Ascuns implicit */
+        }
+
+        .card.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            font-size: 0.9rem;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            color: var(--text-main);
+            background-color: white;
+            transition: border-color 0.2s;
+        }
+
+        input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-calc {
+            width: 100%;
+            padding: 0.8rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 0.5rem;
+        }
+
+        .btn-calc:hover {
+            background-color: var(--primary-dark);
+        }
+
+        /* Rezultate */
+        .result-box {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 8px;
+            background-color: #f8fafc;
+            border-left: 4px solid var(--primary);
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        .result-box.success {
+            border-left-color: var(--success);
+            background-color: #f0fdf4;
+        }
+
+        .result-box.danger {
+            border-left-color: var(--danger);
+            background-color: #fef2f2;
+        }
+
+        .result-text {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-subtext {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Tabel detalii (pentru tab-ul 1) */
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .result-value {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--primary);
+            text-align: right;
+        }
+
+        .note {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: #fffbeb;
+            border-left: 4px solid var(--warning);
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: #92400e;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border);
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+            font-weight: 500;
+        }
+
+        footer p {
+            margin-bottom: 0.2rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 500px) {
+            .tab-btn {
+                font-size: 0.8rem;
+                padding: 0.8rem 0.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Asistent Electrician</h1>
+        <p>Ghid practic de dimensionare circuite</p>
+    </header>
+
+    <div class="container">
+        
+        <!-- Meniu Tab-uri -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab('tab-aparate', this)">Aparate</button>
+            <button class="tab-btn" onclick="openTab('tab-tensiune', this)">Cădere Tensiune</button>
+            <button class="tab-btn" onclick="openTab('tab-putere', this)">Wați / Amperi</button>
+        </div>
+
+        <!-- TAB 1: Aparate -->
+        <div id="tab-aparate" class="card active">
+            <div class="form-group">
+                <label for="appliance">Selectează consumatorul / circuitul:</label>
+                <select id="appliance" onchange="updateInfo()">
+                    <option value="" disabled selected>Alege un aparat din listă...</option>
+                    <optgroup label="Iluminat și Prize Generale">
+                        <option value="iluminat">Iluminat (Becuri / Spoturi)</option>
+                        <option value="prize_obisnuite">Prize generale (Camere, Hol)</option>
+                        <option value="prize_exterior">Prize exterioare / Garaj</option>
+                    </optgroup>
+                    <optgroup label="Bucătărie">
+                        <option value="prize_bucatarie">Prize bucătărie (Mixer, Blender)</option>
+                        <option value="cuptor">Cuptor electric (încorporabil)</option>
+                        <option value="plita">Plită electrică / Inducție</option>
+                        <option value="masina_vase">Mașină de spălat vase</option>
+                    </optgroup>
+                    <optgroup label="Electrocasnice Mari (Circuite Separate)">
+                        <option value="masina_spalat">Mașină de spălat rufe / Uscător</option>
+                        <option value="boiler">Boiler electric</option>
+                        <option value="aer_conditionat">Aer condiționat</option>
+                        <option value="centrala">Centrală electrică (Termoizolație)</option>
+                        <option value="pompa">Pompă de apă / Hidrofor</option>
+                    </optgroup>
+                    <optgroup label="Diverse">
+                        <option value="fier_calcat">Fier de călcat / Uscător de păr</option>
+                        <option value="panou_principal">Circuit Principal (Panou General)</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <div id="results-aparate" class="result-box">
+                <div class="result-item">
+                    <span class="result-label">Secțiune cablu recomandată:</span>
+                    <span id="res-cable" class="result-value">-</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Automat (Disjunctor):</span>
+                    <span id="res-breaker" class="result-value">-</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Protecție Diferențială (RCD):</span>
+                    <span id="res-rcd" class="result-value">-</span>
+                </div>
+                <div class="note">
+                    <strong>Notă:</strong> <span id="note-text"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: Cădere de Tensiune -->
+        <div id="tab-tensiune" class="card">
+            <div class="form-group">
+                <label for="lungime">Lungimea cablului (metri, dus-întors):</label>
+                <input type="number" id="lungime" placeholder="Ex: 25" min="1">
+            </div>
+            <div class="form-group">
+                <label for="sectiune-calc">Secțiunea cablului (mm²):</label>
+                <select id="sectiune-calc">
+                    <option value="1.5">1.5 mm²</option>
+                    <option value="2.5" selected>2.5 mm²</option>
+                    <option value="4">4 mm²</option>
+                    <option value="6">6 mm²</option>
+                    <option value="10">10 mm²</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="curent-calc">Curentul circuitului (Amperi):</label>
+                <input type="number" id="curent-calc" placeholder="Ex: 16" min="1">
+            </div>
+            <button class="btn-calc" onclick="calcTensiune()">Calculează Căderea</button>
+
+            <div id="result-tensiune" class="result-box">
+                <div class="result-text" id="tensiune-text"></div>
+                <div class="result-subtext" id="tensiune-detalii"></div>
+            </div>
+        </div>
+
+        <!-- TAB 3: Calculator Wați / Amperi -->
+        <div id="tab-putere" class="card">
+            <div class="form-group">
+                <label for="putere">Puterea aparatului (Wați):</label>
+                <input type="number" id="putere" placeholder="Ex: 2000" min="1">
+            </div>
+            <div class="form-group">
+                <label for="tensiune">Tensiunea rețelei (Volți):</label>
+                <select id="tensiune">
+                    <option value="230" selected>230 V (Monofazat standard)</option>
+                    <option value="400">400 V (Trifazat)</option>
+                </select>
+            </div>
+            <button class="btn-calc" onclick="calcPutere()">Calculează Amperajul</button>
+
+            <div id="result-putere" class="result-box">
+                <div class="result-text" id="putere-text"></div>
+                <div class="result-subtext" id="putere-detalii"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <!-- AICI AM MODIFICAT DATELE -->
+        <p>Realizat de: <strong>Maxim Orbu</strong>, grupa <strong>IE-251-f/r</strong></p>
+        <p>Facultatea Energetică și Inginerie Electrică (FEIE), UTM</p>
+        <p style="margin-top: 10px; font-size: 0.75rem; color: #64748b;">Aplicație pentru uz didactic și orientativ.</p>
+    </footer>
+
+    <script>
+        // --- LOGICA PENTRU TAB-URI ---
+        function openTab(tabName, btn) {
+            let cards = document.getElementsByClassName("card");
+            for (let i = 0; i < cards.length; i++) {
+                cards[i].classList.remove("active");
+            }
+            let btns = document.getElementsByClassName("tab-btn");
+            for (let i = 0; i < btns.length; i++) {
+                btns[i].classList.remove("active");
+            }
+            document.getElementById(tabName).classList.add("active");
+            btn.classList.add("active");
+        }
+
+        // --- LOGICA PENTRU TAB 1: APARATE ---
+        const data = {
+            iluminat: { cable: "1.5 mm² (Cupru)", breaker: "10A (Curba C)", rcd: "Opțional (Recomandat 30mA)", note: "Se recomandă separarea iluminatului pe faza și nul. Pentru băi sau exterior, RCD-ul este obligatoriu." },
+            prize_obisnuite: { cable: "2.5 mm² (Cupru)", breaker: "16A (Curba C)", rcd: "Obligatoriu (30mA)", note: "Maxim 8-10 prize pe un circuit. Nu se recomandă alimentarea consumatorilor mari din același circuit." },
+            prize_bucatarie: { cable: "2.5 mm² (Cupru)", breaker: "16A (Curba C)", rcd: "Obligatoriu (30mA)", note: "Se recomandă circuite separate pe zone (ex: un circuit doar pentru blender/mixer)." },
+            prize_exterior: { cable: "2.5 mm² (Cupru, cablu U-1000)", breaker: "16A (Curba C)", rcd: "Obligatoriu (30mA)", note: "Se folosește cablu cu manta dublă (ex: CYY) și prize cu capac de protecție IP54 sau mai mare." },
+            cuptor: { cable: "2.5 mm² sau 4 mm² (Cupru)", breaker: "16A sau 20A (Curba C)", rcd: "Obligatoriu (30mA)", note: "Cuptorul electric necesită circuit separat. Pentru puteri >3000W, folosiți 4 mm² și automat 20A." },
+            plita: { cable: "4 mm² (Cupru)", breaker: "25A (Curba C)", rcd: "Obligatoriu (30mA)", note: "Plitele pe inducție trasează curent mare. Circuit separat obligatoriu. Se recomandă cablu de 4 mm² sau chiar 6 mm² în funcție de putere." },
+            masina_vase: { cable: "2.5 mm² (Cupru)", breaker: "16A (Curba C)", rcd: "Obligatoriu (30mA)", note: "Circuit separat, priză cu împământare. Apa și electricitatea nu fac casă bună, RCD-ul este esențial." },
+            masina_spalat: { cable: "2.5 mm² (Cupru)", breaker: "16A (Curba C)", rcd: "Obligatoriu (30mA)", note: "Circuit dedicat, cu priză cu împământare. Dacă uscătorul este separat, are nevoie de propriul circuit." },
+            boiler: { cable: "2.5 mm² (Cupru)", breaker: "16A (Curba C)", rcd: "Obligatoriu (30mA)", note: "Circuit separat. Dacă boilerul este de 3000W, se recomandă cablu de 4 mm² și automat de 20A." },
+            aer_conditionat: { cable: "2.5 mm² (Cupru)", breaker: "16A (Curba C)", rcd: "Obligatoriu (30mA)", note: "Circuit separat. Pentru aparate mari (peste 12000 BTU), verificați curentul nominal de pornire." },
+            centrala: { cable: "2.5 mm² (Cupru)", breaker: "16A (Curba C)", rcd: "Obligatoriu (30mA)", note: "Circuit separat. Recomandat un RCD de tip A sau F pentru echipamentele electronice sensibile." },
+            pompa: { cable: "2.5 mm² (Cupru)", breaker: "16A (Curba C)", rcd: "Obligatoriu (30mA)", note: "Se recomandă un automat cu protecție termică sau un contactor pentru a proteja motorul pompei." },
+            fier_calcat: { cable: "2.5 mm² (Cupru)", breaker: "16A (Curba C)", rcd: "Obligatoriu (30mA)", note: "Consum mare pe termen scurt. Nu se recomandă folosirea prelungitoarelor de proastă calitate." },
+            panou_principal: { cable: "6 mm² sau 10 mm² (Cupru)", breaker: "32A sau 40A (Curba C)", rcd: "Obligatoriu (Selectiv 100mA/300mA)", note: "Dimensionarea se face în funcție de puterea totală instalată și de branșamentul de la furnizor." }
+        };
+
+        function updateInfo() {
+            const select = document.getElementById('appliance');
+            const selectedValue = select.value;
+            const resultsDiv = document.getElementById('results-aparate');
+
+            if (selectedValue && data[selectedValue]) {
+                const info = data[selectedValue];
+                document.getElementById('res-cable').textContent = info.cable;
+                document.getElementById('res-breaker').textContent = info.breaker;
+                document.getElementById('res-rcd').textContent = info.rcd;
+                document.getElementById('note-text').textContent = info.note;
+                resultsDiv.classList.add('show');
+            } else {
+                resultsDiv.classList.remove('show');
+            }
+        }
+
+        // --- LOGICA PENTRU TAB 2: CĂDERE TENSIUNE ---
+        function calcTensiune() {
+            const L = parseFloat(document.getElementById('lungime').value);
+            const S = parseFloat(document.getElementById('sectiune-calc').value);
+            const I = parseFloat(document.getElementById('curent-calc').value);
+            const U_nom = 230;
+            const rho = 0.0175; // Cupru
+
+            const resBox = document.getElementById('result-tensiune');
+            const textEl = document.getElementById('tensiune-text');
+            const detaliiEl = document.getElementById('tensiune-detalii');
+
+            if (!L || !S || !I) {
+                alert("Te rog completează toate câmpurile pentru a calcula.");
+                return;
+            }
+
+            const deltaU = (2 * rho * L * I) / S;
+            const procent = (deltaU / U_nom) * 100;
+
+            resBox.className = 'result-box show';
+
+            if (procent <= 5) {
+                resBox.classList.add('success');
+                textEl.innerHTML = `Cădere de tensiune: <span style="color: var(--success);">${procent.toFixed(2)}% (ACCEPTABIL)</span>`;
+            } else {
+                resBox.classList.add('danger');
+                textEl.innerHTML = `Cădere de tensiune: <span style="color: var(--danger);">${procent.toFixed(2)}% (DEPĂȘEȘTE LIMITA)</span>`;
+            }
+
+            detaliiEl.innerHTML = `Căderea efectivă este de <strong>${deltaU.toFixed(2)} V</strong>. Limita legală maximă recomandată este de 5% (${(U_nom * 0.05).toFixed(1)} V).<br><br><em>Sfat: Dacă procentul este roșu, mărește secțiunea cablului selectat mai sus.</em>`;
+        }
+
+        // --- LOGICA PENTRU TAB 3: WATTI / AMPERI ---
+        function calcPutere() {
+            const P = parseFloat(document.getElementById('putere').value);
+            const U = parseFloat(document.getElementById('tensiune').value);
+
+            const resBox = document.getElementById('result-putere');
+            const textEl = document.getElementById('putere-text');
+            const detaliiEl = document.getElementById('putere-detalii');
+
+            if (!P) {
+                alert("Te rog introdu puterea în Wați.");
+                return;
+            }
+
+            const I = P / U;
+
+            resBox.className = 'result-box show success';
+            textEl.innerHTML = `Curent absorbit: <span style="color: var(--primary-dark); font-size: 1.3rem;">${I.toFixed(2)} Amperi</span>`;
+            
+            let sfatAutomat = "";
+            if (I <= 10) sfatAutomat = "Se recomandă automat de 10A.";
+            else if (I <= 16) sfatAutomat = "Se recomandă automat de 16A.";
+            else if (I <= 20) sfatAutomat = "Se recomandă automat de 20A.";
+            else if (I <= 25) sfatAutomat = "Se recomandă automat de 25A.";
+            else if (I <= 32) sfatAutomat = "Se recomandă automat de 32A.";
+            else sfatAutomat = "Curent mare! Necesită calcul de specialitate (posibil trifazat).";
+
+            detaliiEl.innerHTML = `La o tensiune de ${U}V, aparatul va trage ${I.toFixed(2)}A.<br><br><strong>Recomandare:</strong> ${sfatAutomat}`;
+        }
+    </script>
+</body>
+</html>
